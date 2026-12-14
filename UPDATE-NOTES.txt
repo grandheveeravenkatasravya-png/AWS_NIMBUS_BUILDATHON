@@ -1,0 +1,40 @@
+MEDHA update notes (2026-12-14)
+
+Additional repairs in this package revision:
+- Admin sign-in now verifies the entered key against the backend instead of comparing a separate frontend-only PIN.
+- The verified admin key is retained in sessionStorage for the current browser tab session, so room creation/start/next controls still authenticate after a page reload. Signing out clears the key.
+- Room creation hydrates the admin view from the server room state, and starting a game immediately fetches the released question state.
+- Both game modes use the same server-sourced player question payload; the admin control room also previews the current/next question and all four options.
+- Tug of War question order is shuffled once per match; every player receives the same match order.
+
+
+Changes made in this update:
+- Tug of War now accepts the selected question bank size instead of enforcing exactly five questions.
+- Tug of War team join codes ending in A or B resolve to the same room and automatically select the corresponding team at the backend.
+- Live Quiz server scoring now awards 500 base points plus up to 60 proportional speed points, with zero for incorrect answers.
+- Live Quiz admin leaderboard breaks score ties by lower accumulated answer time.
+- Admin sign-in state survives a page reload in the same browser session and is cleared on sign-out.
+- Question progress uses the room's actual question count.
+- Removed the private .env file from the archive. Copy .env.example to .env and add your own secrets.
+
+Important limitations not yet implemented or verified:
+- This project still uses a demo PIN gate in the frontend, not secure email/phone OTP authentication. Do not expose it publicly as an admin authentication system.
+- Question bank and player coin balances are browser-local; server-side persistent wallets and trusted coin transactions are not implemented.
+- The question editor currently has two manual clue fields. Automatic generation of three AI clues and AI clue-provider integration are not implemented.
+- The backend's room state is in memory unless AWS DynamoDB is configured; game rooms are not restored after a backend restart.
+- Full browser, multi-device and production deployment tests were not run. npm dependencies were unavailable in this environment, so the frontend checker/build could not be completed.
+- Existing project has no complete per-player randomized question-order engine for Tug of War; do not assume randomized delivery is verified.
+
+Setup:
+1. Copy .env.example to .env and configure ADMIN_KEY.
+2. Install dependencies: npm install
+3. Run checks: npm test
+4. Build frontend: npm run build
+5. Terminal 1: npm run server
+6. Terminal 2: npm run dev
+
+Node.js 22+ is required by package.json.
+
+Verification status for this revision:
+- Backend syntax check and npm test passed (frontend JSX transpilation plus gameplay-path checks).
+- Production Vite build and real browser/multi-device test remain unverified because npm dependency installation timed out in the build environment.

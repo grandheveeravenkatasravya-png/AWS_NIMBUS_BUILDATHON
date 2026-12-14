@@ -1,0 +1,28 @@
+MEDHA gameplay update report — 2026-12-14
+
+Implemented in this package:
+- Player screens now have separate answer selection and an explicit Submit answer button. Selecting an option does not submit it.
+- The server rejects duplicate answers per question, stale question IDs, invalid choices, submissions outside a live round and late Live Quiz answers.
+- Tug of War now independently shuffles the full selected question bank for every player. Each player progresses through all questions without waiting for the other players or an admin Next action.
+- Tug of War awards one team point for each correct answer; wrong answers award zero and do not change the rope score. The match finishes after every player completes their own question list. Team score ties are decided by lower combined answer time.
+- Team join codes ROOMCODEA and ROOMCODEB resolve to the same room and assign the correct team. Each team accepts 1–5 players.
+- Live Quiz releases the same current question to all joined players. Players submit once per question. Admin Next advances the shared round; correct answers receive 500 base points plus a proportional speed bonus up to the configured time limit in seconds. Incorrect and late answers receive zero.
+- Live Quiz admin leaderboard sorts by total score, then lower total answer time.
+- Player-specific question state is delivered over Socket.IO. Removed the REST polling that previously overwrote an individual Tug of War player's shuffled question with the admin's shared state.
+- Question bank editor now supports three coin-priced clues per question. The server fills missing clue slots with generic study prompts; these fallback prompts are not AI-generated.
+- Admin sign-in accepts a registered email/phone identity plus ADMIN_KEY. Configure ADMIN_EMAIL and/or ADMIN_PHONE in backend .env to restrict identities. Existing session restoration remains enabled for the current browser session.
+- Existing themes, badges, streaks, coins, avatar choices and MEDHA AI chat interface are retained.
+
+Validation performed:
+- `node --check server/index.js`: passed.
+- TypeScript JSX transpilation of src/main.jsx: passed with zero syntax diagnostics.
+- Required project assets are present.
+- ZIP archive integrity check: performed after packaging.
+
+Not verified / limitations:
+- Full Vite production build and browser/multi-device end-to-end tests could not be run because npm dependency installation timed out in this environment.
+- No claim of 100% error-free production operation is made without those tests.
+- Admin email/phone is an identity allow-list, not OTP verification. Use HTTPS and a strong secret before deployment.
+- Three clue fallbacks are generic prompts, not AI-generated analysis. AI chat requires configured provider credentials.
+- Player coin balances and clue purchases remain browser-local, not a server-authoritative shared wallet.
+- Rooms run in memory unless DynamoDB is configured; a server restart clears in-memory rooms.
